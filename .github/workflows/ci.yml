@@ -28,7 +28,7 @@ jobs:
       - run: bun run typecheck
       - name: GTFS artifacts are up to date
         run: bun run gtfs:build && git diff --exit-code src/data/gtfs public/gtfs
-      - name: GTFS feed is not stale
+      - name: GTFS feed has not expired
         run: bun run gtfs:check-freshness
       - run: bun run test
       - run: bun run build

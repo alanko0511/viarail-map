@@ -58,6 +58,6 @@ export default defineConfig({
     // Node by default: every pipeline test is pure logic and pays nothing for
     // a DOM. Component tests opt into jsdom with a per-file docblock.
     environment: "node",
-    include: ["src/**/*.test.ts", "src/**/*.test.tsx"],
+    include: ["src/**/*.test.ts", "src/**/*.test.tsx", "scripts/**/*.test.ts"],
   },
 })

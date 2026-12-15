@@ -16,9 +16,10 @@ VIA publishes updated feeds periodically. To adopt a new one:
 3. Run `bun run gtfs:build --retrieved`.
 4. Commit the regenerated `src/data/gtfs/` and `public/gtfs/` artifacts.
 
-Do this even when VIA has not published anything new. CI fails once the
-retrieved date is more than 14 days old, and `--retrieved` records the check
-even though the zip itself is unchanged.
+CI fails when the feed has expired, which means `feed_end_date` is before
+today (`bun run gtfs:check-freshness`). The retrieved date is informational
+and is shown on `/gtfs`. The build also fails when the feed expires within
+30 days, so replace the zip before that window.
 
 The build script asserts a set of invariants (unique stop codes, 19 distinct
 shapes, a feed that does not expire within 30 days) and fails loudly if VIA

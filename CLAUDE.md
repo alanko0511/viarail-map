@@ -20,7 +20,7 @@ bun run typecheck       # tsc --noEmit
 bun run deploy          # Typecheck, build, and deploy to Cloudflare Workers
 bun run cf-typegen      # Generate Cloudflare Worker types
 bun run gtfs:build      # Rebuild generated GTFS tables from data/gtfs/viarail.zip
-bun run gtfs:check-freshness # Fail when the committed GTFS zip has gone stale (runs in CI)
+bun run gtfs:check-freshness # Fail when the committed GTFS feed has expired (runs in CI)
 bun run fixture:capture # Snapshot VIA's live tracker into a test fixture (args in README)
 ```
 
