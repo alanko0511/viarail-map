@@ -72,6 +72,12 @@ feed's poll timestamp, which is the instant a test should pin as its `now`;
 choose a different one and the trains sit in the wrong places on their own
 timelines.
 
+The tests also pin the schedule: they read the tables in
+`src/server/__tests__/fixtures/gtfs/`, copied from `src/data/gtfs/` when the
+captures were taken, so a feed refresh cannot change their expected times. A
+capture taken against a newer schedule means re-copying those tables, and
+rechecking the expectations built on the older captures.
+
 Built with TanStack Start, MapLibre GL, and Tailwind CSS. Deployed to Cloudflare
 Workers, with a Stadia Maps hosted style for the basemap.
 

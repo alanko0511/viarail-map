@@ -3,9 +3,9 @@
 - **File**: `viarail.zip`
 - **Publisher**: VIA Rail Canada
 - **Downloaded from**: https://www.viarail.ca/en/developer-resources
-- **Retrieved**: 2026-09-23
-- **sha256**: `50d96c9f361c8b91fad292f8aa8db727fb7c62110895d1ffc9534235335eb339`
-- **Feed validity** (`feed_info.txt`): 2026-08-17 → 2026-12-17
+- **Retrieved**: 2026-12-15
+- **sha256**: `495cf169e6061ed4c1d823ec0c0824938efe2f04d8732291aac7bf41e5e426c5`
+- **Feed validity** (`feed_info.txt`): 2026-11-02 → 2027-03-03
 
 ## Refreshing
 

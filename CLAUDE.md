@@ -62,6 +62,13 @@ pipeline (`parseAllTrainData` → `buildFeeds` → `toTrainViews`) with a `now`
 pinned to the capture's poll time, which is what makes stop statuses
 deterministic.
 
+Those captures only hold against the schedule VIA was running when they were
+taken, so tests never read the live tables in `src/data/gtfs/`. A resolver in
+`vitest.config.ts` hands `src/data/gtfs.ts` the pinned copies in
+`src/server/__tests__/fixtures/gtfs/` instead. Refreshing the feed does not
+touch them; a new capture taken against a newer schedule needs them re-pinned
+from that commit's `src/data/gtfs/`.
+
 Component tests are `src/components/__tests__/*.test.tsx` and need a
 `@vitest-environment jsdom` docblock, since the default environment is node.
 They mock the two I/O seams only, `use-train-views` and `use-train-consist`, so
