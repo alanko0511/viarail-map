@@ -56,7 +56,6 @@ stop_id,stop_code,stop_name,location_type,stop_lon,stop_lat,stop_timezone,parent
 37,PBDT,Pont Beaudet,0,-72.199959,47.355582,America/Toronto,,
 36,VDRH,Vanderhoof,0,-124.012017,54.014597,America/Vancouver,,
 35,BRKV,Brockville,0,-75.692713,44.592113,America/Toronto,,1
-34,MALT,Malton,0,-79.638141,43.704865,America/Toronto,,
 438,DNST,Dunster,0,-119.837813,53.123413,America/Vancouver,,
 439,CHBD,Chambord,0,-72.058875,48.421329,America/Toronto,,
 436,OAKV,Oakville,0,-79.682462,43.454895,America/Toronto,,1
@@ -138,7 +137,6 @@ stop_id,stop_code,stop_name,location_type,stop_lon,stop_lat,stop_timezone,parent
 397,BLGC,Club Bélanger,0,-73.932947,47.923895,America/Toronto,,
 395,MUSK,Musk,0,-83.707179,47.949026,America/Toronto,,
 394,LNGL,Langlade,0,-75.987016,48.230335,America/Toronto,,
-82,CHRT,Charette,0,-72.921677,46.442072,America/Toronto,,
 80,CLWT,Clearwater,0,-120.033379,51.63789,America/Vancouver,,
 87,CAUS,Causapscal,0,-67.2272006184,48.3496066382,America/Toronto,,
 84,CHLO,Charlo,0,-66.304574,47.99419,America/Halifax,,
