@@ -44,13 +44,14 @@ const sourceSha256 = createHash("sha256").update(zipBytes).digest("hex")
  *
  * Reuses the committed value while the zip's hash is unchanged, so rebuilding
  * unchanged data is reproducible. A new zip means a new hash, and today is when
- * it arrived. `/gtfs` shows this as "Retrieved" and CI fails once it falls too
- * far behind, so it has to track the data rather than the clock. Read here,
- * before the output directories are wiped further down.
+ * it arrived. `/gtfs` shows this as "Retrieved". The date is informational:
+ * CI gates on the feed end date, and restamping it on every rebuild would
+ * make the committed artifacts drift. Read here, before the output
+ * directories are wiped further down.
  *
- * `--retrieved` stamps today even when the hash is unchanged. VIA can go weeks
- * without republishing, and a fresh download that turns out identical is still
- * a check that the committed feed is current. CI rebuilds without the flag.
+ * `--retrieved` stamps today even when the hash is unchanged, so a download
+ * that turns out identical still records the day it was checked. CI rebuilds
+ * without the flag.
  */
 const retrievedAt = (() => {
   const today = new Date().toISOString().slice(0, 10)
@@ -61,9 +62,8 @@ const retrievedAt = (() => {
     ) as { builtAt?: string; sourceSha256?: string }
     if (previous.sourceSha256 !== sourceSha256) return today
 
-    // A date in the future would be carried forward for as long as the zip
-    // stayed the same, and the freshness check reads it as negative age and
-    // never fires. Only a real past date survives.
+    // A future date would be carried forward for as long as the zip stayed
+    // the same. Only a real past-or-present date survives as metadata.
     const carried = previous.builtAt
     if (!carried || !/^\d{4}-\d{2}-\d{2}$/.test(carried)) return today
     if (Number.isNaN(Date.parse(`${carried}T00:00:00Z`))) return today

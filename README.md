@@ -47,7 +47,10 @@ bun run fixture:capture  # snapshot VIA's live tracker as a test fixture
 The schedule lives at `data/gtfs/viarail.zip` and is the source of truth.
 `gtfs:build` turns it into the typed tables the app imports and the copy served
 under `/gtfs`. Both output directories are committed, and CI fails if they no
-longer match the zip.
+longer match the zip. CI also fails when the feed has expired (`feed_end_date`
+before today, via `bun run gtfs:check-freshness`). The date the zip was
+retrieved is informational metadata shown on `/gtfs`. `gtfs:build` refuses a
+feed that expires within 30 days.
 
 Tests run against committed snapshots of VIA's tracker rather than the live API,
 and `fixture:capture` is how a snapshot gets taken:
