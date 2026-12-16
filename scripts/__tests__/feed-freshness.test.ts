@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { checkFeedFreshness } from "../feed-freshness"
 
@@ -130,5 +130,67 @@ describe("a feed close to expiry", () => {
 
     expect(result.ok).toBe(true)
     if (result.ok) expect(result.warning).toMatch(/expires in 29 days/)
+  })
+})
+
+describe("an agency_timezone the runtime does not recognise", () => {
+  it("fails with a message naming the zone instead of throwing", () => {
+    const result = checkFeedFreshness(
+      { end: "20270303" },
+      { now: NOW.now, timeZone: "America/Nowhere" }
+    )
+
+    expect(result.ok).toBe(false)
+    if (!result.ok) {
+      expect(result.message).toMatch(/agency_timezone/)
+      expect(result.message).toContain("America/Nowhere")
+    }
+  })
+
+  it("falls back to Toronto for an empty agency_timezone", () => {
+    const result = checkFeedFreshness(
+      { end: "20261215" },
+      { now: new Date("2026-12-16T04:00:00Z"), timeZone: "" }
+    )
+
+    expect(result.ok).toBe(true)
+  })
+})
+
+describe("a runtime whose locale data lacks en-CA", () => {
+  // Small-ICU builds fall back to en-US, which formats dates as 12/15/2026.
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  function stubLocaleFallback() {
+    const Real = Intl.DateTimeFormat
+    vi.stubGlobal("Intl", {
+      ...Intl,
+      DateTimeFormat: function (
+        _locale?: string | Array<string>,
+        options?: Intl.DateTimeFormatOptions
+      ) {
+        return new Real("en-US", options)
+      },
+    })
+  }
+
+  it("still fails an expired feed", () => {
+    stubLocaleFallback()
+
+    const result = checkFeedFreshness({ end: "20261214" }, NOW)
+
+    expect(result.ok).toBe(false)
+    if (!result.ok) expect(result.message).toMatch(/expired on 2026-12-14/)
+  })
+
+  it("still counts the days left", () => {
+    stubLocaleFallback()
+
+    const result = checkFeedFreshness({ end: "20261225" }, NOW)
+
+    expect(result.ok).toBe(true)
+    if (result.ok) expect(result.daysLeft).toBe(10)
   })
 })

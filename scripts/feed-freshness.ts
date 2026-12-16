@@ -41,13 +41,17 @@ export const DEFAULT_TIME_ZONE = "America/Toronto"
 
 /** The calendar date at `now` in `timeZone`, as YYYY-MM-DD. */
 export function dateIn(now: Date, timeZone: string): string {
-  // en-CA formats dates as YYYY-MM-DD.
-  return new Intl.DateTimeFormat("en-CA", {
+  // Assembled from parts: the order and separators of a formatted date are
+  // locale data, which differs between ICU builds.
+  const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
-  }).format(now)
+  }).formatToParts(now)
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((p) => p.type === type)?.value
+  return `${part("year")}-${part("month")}-${part("day")}`
 }
 
 /** Warn, without failing, when fewer than this many days are left. */
@@ -91,7 +95,17 @@ export function checkFeedFreshness(
   feed: FeedDates,
   clock: FeedClock
 ): FreshnessResult {
-  const today = dateIn(clock.now, clock.timeZone || DEFAULT_TIME_ZONE)
+  const timeZone = clock.timeZone || DEFAULT_TIME_ZONE
+  let today: string
+  try {
+    today = dateIn(clock.now, timeZone)
+  } catch (error) {
+    if (!(error instanceof RangeError)) throw error
+    return {
+      ok: false,
+      message: `The GTFS feed's agency_timezone "${timeZone}" is not a timezone this runtime recognises.`,
+    }
+  }
   const { end } = feed
   if (!end) {
     return {
