@@ -42,3 +42,21 @@ describe("checkFeedFreshness", () => {
     expect(result.ok).toBe(true)
   })
 })
+
+describe("impossible feed end dates", () => {
+  it.each([
+    ["20260231", "February 31st"],
+    ["20270231", "a future February 31st"],
+    ["20261301", "month 13"],
+    ["20260229", "February 29th outside a leap year"],
+  ])("rejects %s (%s) instead of rolling it over", (end) => {
+    const result = checkFeedFreshness({ end }, TODAY)
+
+    expect(result.ok).toBe(false)
+    if (!result.ok) expect(result.message).toMatch(/not a real calendar date/i)
+  })
+
+  it("accepts February 29th in a leap year", () => {
+    expect(checkFeedFreshness({ end: "20280229" }, TODAY).ok).toBe(true)
+  })
+})

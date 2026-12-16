@@ -6,7 +6,31 @@
  * An end date before today fails. The build script's separate 30-day lead
  * time is not applied here.
  */
-const END_DATE = /^\d{8}$/
+const FEED_DATE = /^(\d{4})(\d{2})(\d{2})$/
+
+/**
+ * Reads a GTFS date (YYYYMMDD) as YYYY-MM-DD.
+ *
+ * Throws on anything that is not a real calendar date. `Date.parse` and
+ * `Date.UTC` both roll 2026-02-31 over to March 3rd, which would quietly
+ * extend a feed's validity, so the parts are checked against each other.
+ */
+export function parseFeedDate(value: string): string {
+  const match = FEED_DATE.exec(value)
+  if (!match) {
+    throw new Error(`${value} is not a GTFS date (expected YYYYMMDD)`)
+  }
+  const [, year, month, day] = match.map(Number)
+  const date = new Date(Date.UTC(year, month - 1, day))
+  if (
+    date.getUTCFullYear() !== year ||
+    date.getUTCMonth() !== month - 1 ||
+    date.getUTCDate() !== day
+  ) {
+    throw new Error(`${value} is not a real calendar date`)
+  }
+  return `${match[1]}-${match[2]}-${match[3]}`
+}
 
 export type FeedDates = {
   /** `feed_end_date` as YYYYMMDD, the form stored on feed-info.json. */
@@ -31,18 +55,13 @@ export function checkFeedFreshness(
     }
   }
 
-  if (!END_DATE.test(end)) {
+  let validThrough: string
+  try {
+    validThrough = parseFeedDate(end)
+  } catch (error) {
     return {
       ok: false,
-      message: `feed-info.json has an unreadable end date: ${end}`,
-    }
-  }
-
-  const validThrough = `${end.slice(0, 4)}-${end.slice(4, 6)}-${end.slice(6, 8)}`
-  if (Number.isNaN(Date.parse(`${validThrough}T00:00:00Z`))) {
-    return {
-      ok: false,
-      message: `feed-info.json has an unreadable end date: ${end}`,
+      message: `feed-info.json has an unreadable end date: ${(error as Error).message}`,
     }
   }
 
