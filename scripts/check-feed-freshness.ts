@@ -3,11 +3,11 @@
  *
  * VIA's schedule stays valid for months, so a zip retrieved long ago is
  * fine. This turns expiry into a CI failure: once `end` in the generated
- * feed-info.json (the feed's `feed_end_date`) is before today, the check
- * goes red until someone downloads a new zip and reruns `bun run gtfs:build`.
- * `builtAt` is when that zip was retrieved and is only logged.
- *
- * The build script separately refuses a feed that expires within 30 days.
+ * feed-info.json (the feed's `feed_end_date`) is before today in the feed's
+ * `timeZone` (its `agency_timezone`), the check goes red until someone
+ * downloads a new zip and reruns `bun run gtfs:build`. The feed is valid
+ * through the whole of its last day. `builtAt` is when that zip was
+ * retrieved and is only logged.
  *
  * Run with: bun run gtfs:check-freshness
  */
@@ -23,9 +23,13 @@ const FEED_INFO = join(ROOT, "src/data/gtfs/feed-info.json")
 const feed = JSON.parse(readFileSync(FEED_INFO, "utf8")) as {
   end?: string
   builtAt?: string
+  timeZone?: string
 }
 
-const result = checkFeedFreshness(feed, { now: new Date() })
+const result = checkFeedFreshness(feed, {
+  now: new Date(),
+  timeZone: feed.timeZone,
+})
 
 if (!result.ok) {
   console.error(
@@ -35,6 +39,8 @@ if (!result.ok) {
   )
   process.exit(1)
 }
+
+if (result.warning) console.warn(`gtfs-freshness: ${result.warning}`)
 
 const retrieved = result.retrievedAt ? `, retrieved ${result.retrievedAt}` : ""
 console.log(

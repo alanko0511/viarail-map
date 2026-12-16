@@ -17,10 +17,7 @@ describe("checkFeedFreshness", () => {
   })
 
   it("fails a feed whose end date is before today", () => {
-    const result = checkFeedFreshness(
-      { end: "20261214", builtAt: TODAY },
-      NOW
-    )
+    const result = checkFeedFreshness({ end: "20261214", builtAt: TODAY }, NOW)
 
     expect(result.ok).toBe(false)
     if (!result.ok) expect(result.message).toMatch(/expired/i)
@@ -91,5 +88,47 @@ describe("the feed's last day, in the agency's timezone", () => {
     const result = checkFeedFreshness({ end: "20261215" }, { now: lastEvening })
 
     expect(result.ok).toBe(true)
+  })
+})
+
+describe("a feed close to expiry", () => {
+  it("passes with a warning when 10 days are left", () => {
+    const result = checkFeedFreshness({ end: "20261225" }, NOW)
+
+    expect(result.ok).toBe(true)
+    if (result.ok) {
+      expect(result.daysLeft).toBe(10)
+      expect(result.warning).toMatch(/expires in 10 days \(2026-12-25\)/)
+    }
+  })
+
+  it("warns on the last day, at 23:00 Toronto, while still passing", () => {
+    const result = checkFeedFreshness(
+      { end: "20261215" },
+      { now: new Date("2026-12-16T04:00:00Z"), timeZone: "America/Toronto" }
+    )
+
+    expect(result.ok).toBe(true)
+    if (result.ok) {
+      expect(result.daysLeft).toBe(0)
+      expect(result.warning).toMatch(/last day/)
+    }
+  })
+
+  it("does not warn with 30 days left", () => {
+    const result = checkFeedFreshness({ end: "20270114" }, NOW)
+
+    expect(result.ok).toBe(true)
+    if (result.ok) {
+      expect(result.daysLeft).toBe(30)
+      expect(result.warning).toBeUndefined()
+    }
+  })
+
+  it("warns with 29 days left", () => {
+    const result = checkFeedFreshness({ end: "20270113" }, NOW)
+
+    expect(result.ok).toBe(true)
+    if (result.ok) expect(result.warning).toMatch(/expires in 29 days/)
   })
 })

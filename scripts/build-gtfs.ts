@@ -16,6 +16,7 @@ import { fileURLToPath } from "node:url"
 
 import { unzipSync } from "fflate"
 
+import { checkFeedFreshness } from "./feed-freshness"
 import { parseCsv, parseGtfsTime } from "./gtfs/csv"
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url))
@@ -25,9 +26,6 @@ const PUBLIC_OUT = join(ROOT, "public/gtfs")
 
 /** Coordinate precision for map geometry. 4dp is ~11m, plenty at rail scale. */
 const SHAPE_PRECISION = 4
-
-/** Fail the build if the feed expires within this many days. */
-const MIN_VALIDITY_DAYS = 30
 
 function fail(message: string): never {
   console.error(`\n  build-gtfs: ${message}\n`)
@@ -89,6 +87,7 @@ const rawCalendar = table("calendar.txt")
 const rawCalendarDates = table("calendar_dates.txt")
 const rawShapes = table("shapes.txt")
 const rawFeedInfo = table("feed_info.txt")
+const rawAgency = table("agency.txt")
 
 // -------------------------------------------------------------- stop_times
 
@@ -270,15 +269,29 @@ const feedInfo = rawFeedInfo[0]
 if (!feedInfo) fail("feed_info.txt is empty")
 
 const endDate = feedInfo.feed_end_date
-const endsAt = Date.UTC(
-  Number(endDate.slice(0, 4)),
-  Number(endDate.slice(4, 6)) - 1,
-  Number(endDate.slice(6, 8))
+
+/**
+ * The zone the feed's dates are read in. Written to feed-info.json so the
+ * freshness check judges expiry by the same calendar day; it comes from the
+ * zip, so the output stays the same whenever the build runs.
+ */
+const agencyTimeZone =
+  rawAgency.find((row) => row.agency_timezone)?.agency_timezone || undefined
+
+// Fails only once the feed has expired, so CI stays green up to that day.
+// Inside the last 30 days it warns and carries on.
+const freshness = checkFeedFreshness(
+  { end: endDate },
+  { now: new Date(), timeZone: agencyTimeZone }
 )
-const daysLeft = Math.floor((endsAt - Date.now()) / 86_400_000)
-if (daysLeft < MIN_VALIDITY_DAYS) {
+if (!freshness.ok) {
   fail(
-    `feed expires in ${daysLeft} days (${endDate}) — download a newer feed from https://www.viarail.ca/en/developer-resources`
+    `${freshness.message} Download a newer feed from https://www.viarail.ca/en/developer-resources`
+  )
+}
+if (freshness.warning) {
+  console.warn(
+    `\n  build-gtfs: warning: ${freshness.warning} Download a newer feed from https://www.viarail.ca/en/developer-resources\n`
   )
 }
 
@@ -308,6 +321,7 @@ json("feed-info.json", {
   lang: feedInfo.feed_lang,
   start: feedInfo.feed_start_date,
   end: feedInfo.feed_end_date,
+  timeZone: agencyTimeZone,
   builtAt: retrievedAt,
   sourceSha256,
 })
@@ -341,5 +355,5 @@ writeFileSync(
 
 console.log(
   `build-gtfs: ${stops.length} stops, ${routes.length} routes, ${trips.length} trips, ` +
-    `${geometries.size} shapes (from ${shapePoints.size}), valid to ${endDate} (${daysLeft} days)`
+    `${geometries.size} shapes (from ${shapePoints.size}), valid through ${freshness.validThrough} (${freshness.daysLeft} days left)`
 )
