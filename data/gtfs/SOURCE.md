@@ -18,11 +18,11 @@ VIA publishes updated feeds periodically. To adopt a new one:
 
 CI fails when the feed has expired, which means `feed_end_date` is before
 today (`bun run gtfs:check-freshness`). The retrieved date is informational
-and is shown on `/gtfs`. The build also fails when the feed expires within
-30 days, so replace the zip before that window.
+and is shown on `/gtfs`. The build warns when the feed expires within 30
+days, so replace the zip during that window.
 
 The build script asserts a set of invariants (unique stop codes, 19 distinct
-shapes, a feed that does not expire within 30 days) and fails loudly if VIA
+shapes, a feed that has not expired) and fails loudly if VIA
 restructures the feed, so a silent regression is unlikely.
 
 ## Licence
