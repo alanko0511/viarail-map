@@ -49,8 +49,8 @@ The schedule lives at `data/gtfs/viarail.zip` and is the source of truth.
 under `/gtfs`. Both output directories are committed, and CI fails if they no
 longer match the zip. CI also fails when the feed has expired (`feed_end_date`
 before today, via `bun run gtfs:check-freshness`). The date the zip was
-retrieved is informational metadata shown on `/gtfs`. `gtfs:build` refuses a
-feed that expires within 30 days.
+retrieved is informational metadata shown on `/gtfs`. `gtfs:build` warns when
+the feed expires within 30 days and fails once it has expired.
 
 Tests run against committed snapshots of VIA's tracker rather than the live API,
 and `fixture:capture` is how a snapshot gets taken:
