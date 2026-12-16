@@ -32,6 +32,26 @@ export function parseFeedDate(value: string): string {
   return `${match[1]}-${match[2]}-${match[3]}`
 }
 
+/** VIA's own zone, used when a feed does not state `agency_timezone`. */
+export const DEFAULT_TIME_ZONE = "America/Toronto"
+
+/** The calendar date at `now` in `timeZone`, as YYYY-MM-DD. */
+export function dateIn(now: Date, timeZone: string): string {
+  // en-CA formats dates as YYYY-MM-DD.
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now)
+}
+
+export type FeedClock = {
+  now: Date
+  /** The feed's `agency_timezone`. Missing or empty means Toronto. */
+  timeZone?: string
+}
+
 export type FeedDates = {
   /** `feed_end_date` as YYYYMMDD, the form stored on feed-info.json. */
   end?: string
@@ -45,8 +65,9 @@ export type FreshnessResult =
 
 export function checkFeedFreshness(
   feed: FeedDates,
-  today: string
+  clock: FeedClock
 ): FreshnessResult {
+  const today = dateIn(clock.now, clock.timeZone || DEFAULT_TIME_ZONE)
   const { end } = feed
   if (!end) {
     return {

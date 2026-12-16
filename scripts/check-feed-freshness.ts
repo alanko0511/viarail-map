@@ -25,8 +25,7 @@ const feed = JSON.parse(readFileSync(FEED_INFO, "utf8")) as {
   builtAt?: string
 }
 
-const today = new Date().toISOString().slice(0, 10)
-const result = checkFeedFreshness(feed, today)
+const result = checkFeedFreshness(feed, { now: new Date() })
 
 if (!result.ok) {
   console.error(
