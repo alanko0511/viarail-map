@@ -33,7 +33,7 @@ Package manager is **Bun**.
 - **Framework**: TanStack Start with file-based routing (`src/routes/`)
 - **Styling**: Tailwind CSS v4 + shadcn/ui components (base-nova style)
 - **Data**: The site publishes GTFS and GTFS-Realtime feeds at `/gtfs` and `/gtfs-rt/*`, and the frontend consumes its own feeds rather than the raw tracker JSON
-- **Map**: MapLibre GL JS via react-map-gl, with a Stadia Maps hosted style (`alidade_smooth_dark`) as the basemap. Production auth is domain-based (configured in the Stadia dashboard); localhost needs no API key
+- **Map**: MapLibre GL JS via react-map-gl, with a Stadia Maps hosted style (`alidade_smooth_dark`) as the basemap. Production auth is domain-based (configured in the Stadia dashboard); localhost needs no API key.
 - **Validation**: Zod for data schemas
 - **Route tree**: Auto-generated at `src/routeTree.gen.ts` — do not edit manually
 - **Path aliases**: `@/*` maps to `./src/*`
